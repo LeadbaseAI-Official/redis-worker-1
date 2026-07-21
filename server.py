@@ -315,6 +315,22 @@ def get_all_states() -> Dict[str, str]:
     else:
         return in_memory_db
 
+@app.get("/v1/get-all-global-states")
+def get_all_global_states() -> Dict[str, str]:
+    """
+    Filters and returns only client global configuration context states to reduce bandwidth.
+    """
+    if REDIS_AVAILABLE:
+        keys_dict = {}
+        for key in redis_client.scan_iter("global:*"):
+            val = redis_client.get(key)
+            if val:
+                keys_dict[key] = val
+        return keys_dict
+    else:
+        global_dict = {k: v for k, v in in_memory_db.items() if k.startswith("global:")}
+        return global_dict
+
 @app.delete("/delete")
 def delete_state(key: str) -> Dict[str, Any]:
     if REDIS_AVAILABLE:
