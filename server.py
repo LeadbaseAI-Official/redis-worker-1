@@ -334,6 +334,9 @@ def get_all_global_states() -> Dict[str, str]:
 
 @app.delete("/delete")
 def delete_state(key: str) -> Dict[str, Any]:
+    """
+    On-Demand Clear: Removes a single stored key-value pair from the database.
+    """
     if REDIS_AVAILABLE:
         deleted = redis_client.delete(key)
         exists = (deleted > 0)
@@ -345,6 +348,20 @@ def delete_state(key: str) -> Dict[str, Any]:
     if not exists:
         raise HTTPException(status_code=404, detail="Key not found.")
     return {"status": "success", "key": key}
+
+@app.post("/v1/clear")
+def clear_all_states() -> Dict[str, Any]:
+    """
+    Bulk Clear: Clears/flushes all state keys from the Redis database or in-memory dictionary.
+    """
+    if REDIS_AVAILABLE:
+        redis_client.flushdb()
+    else:
+        in_memory_db.clear()
+    log_message("system", "Successfully cleared all state keys from Redis database.")
+    return {"status": "success", "message": "All states cleared successfully."}
+
+
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="0.0.0.0", port=8000, reload=False, access_log=False)
