@@ -37,9 +37,10 @@ class StateItem(BaseModel):
 
 # Standardized logging helper: [HH:MM:SS | DD] [tag] : msg
 def log_message(tag: str, msg: str) -> None:
-    now = datetime.datetime.now()
-    now_str = now.strftime("%H:%M:%S")
-    day_str = now.strftime("%d")
+    from datetime import datetime as dt, timezone, timedelta
+    ist_now = dt.now(timezone.utc) + timedelta(hours=5, minutes=30)
+    now_str = ist_now.strftime("%H:%M:%S")
+    day_str = ist_now.strftime("%d")
     print(f"[{now_str} | {day_str}] [{tag}] : {msg}", flush=True)
 
 # ---------------------------------------------------------------------------
